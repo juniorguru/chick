@@ -1,6 +1,7 @@
 import os
 import re
-from typing import Any, Generator
+from collections.abc import Generator
+from typing import Any
 from urllib.parse import quote, unquote
 
 from discord import Attachment, Color, Embed, ForumTag, Thread
@@ -64,51 +65,49 @@ def prepare_tags(
     return list(applied_tags)
 
 
-def format_summary(
-    summary: Summary, has_profile: bool
-) -> Generator[dict[str, Any], None, None]:
+def format_summary(summary: Summary, has_profile: bool) -> Generator[dict[str, Any]]:
     if summary.error:
-        yield dict(
-            content=(
+        yield {
+            "content": (
                 f"🔬 Kouklo jsem na ten GitHub, ale bohužel to skončilo chybou 🤕\n"
                 f"```\n{summary.error}\n```\n"
                 f"<@{MAINTAINER_ID}>, mrkni na to, prosím."
             ),
-            suppress=True,
-        )
+            "suppress": True,
+        }
         return
 
-    yield dict(content="🔬 Tak jsem kouklo na ten GitHub.")
+    yield {"content": "🔬 Tak jsem kouklo na ten GitHub."}
     for outcome in summary.outcomes:
         embed = Embed(
             color=COLORS[outcome.status],
             description=f"{outcome.message}\n\nℹ️ [Vysvětlení]({outcome.docs_url})",
         )
-        yield dict(embed=embed)
-    yield dict(content="Hotovo! ✨")
+        yield {"embed": embed}
+    yield {"content": "Hotovo! ✨"}
     if is_ready(summary.outcomes):
-        yield dict(
-            content="Nevidím žádné zásadní nedostatky! Hledej si práci v oboru! 💪"
-        )
+        yield {
+            "content": "Nevidím žádné zásadní nedostatky! Hledej si práci v oboru! 💪"
+        }
         if has_profile:
-            yield dict(
-                content=(
+            yield {
+                "content": (
                     "Profil na [junior.guru/candidates](https://junior.guru/candidates/) už máš, výborně! 🚀"
                 ),
-                suppress=True,
-            )
+                "suppress": True,
+            }
         else:
-            yield dict(
-                content=(
+            yield {
+                "content": (
                     "Udělej Pull Request na [github.com/juniorguru/eggtray](https://github.com/juniorguru/eggtray) "
                     "a vytvoř si profil na [junior.guru/candidates](https://junior.guru/candidates/)! 🚀"
                 ),
-                suppress=True,
-            )
+                "suppress": True,
+            }
     else:
-        yield dict(
-            content=(
+        yield {
+            "content": (
                 "Vidím zásadní nedostatky 🔴 Oprav si to, než si začneš hledat práci. "
                 "Až uděláš změny, stačí mě označit v tomto vlákně a projedu to znova 🔬"
             ),
-        )
+        }

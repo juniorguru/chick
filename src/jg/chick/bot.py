@@ -76,7 +76,7 @@ async def on_ready():
 @bot.event
 async def on_error(self, event, *args, **kwargs):
     logger.exception(f"Error while handling {event!r}")
-    raise
+    raise  # noqa: PLE0704 Pycord calls on_error from inside its except block
 
 
 @bot.event
@@ -194,12 +194,10 @@ async def refetch_interests():
 async def on_dm_message(bot_user: discord.ClientUser, message: discord.Message):
     try:
         await message.reply(
-            (
-                "Píp píp píp! Jsem jen malé kuřátko, které neumí číst soukromé zprávy a odpovídat na ně. "
-                "Tvou zprávu si nikdo nepřečte. Pokud se chceš na něco zeptat, zkus kanál "
-                "https://discord.com/channels/769966886598737931/806215364379148348 "
-                "nebo napiš do soukromé zprávy komukoliv z moderátorů. Rádi tě nasměrují."
-            )
+            "Píp píp píp! Jsem jen malé kuřátko, které neumí číst soukromé zprávy a odpovídat na ně. "
+            "Tvou zprávu si nikdo nepřečte. Pokud se chceš na něco zeptat, zkus kanál "
+            "https://discord.com/channels/769966886598737931/806215364379148348 "
+            "nebo napiš do soukromé zprávy komukoliv z moderátorů. Rádi tě nasměrují."
         )
     except discord.errors.Forbidden:
         logger.warning("User has DMs disabled, skipping")
@@ -373,11 +371,13 @@ async def handle_review_thread(
         )
         logger.info("Checking profiles API…")
         profiles = []
-        async with aiohttp.ClientSession() as session:
-            async with session.get(EGGTRAY_API_URL) as resp:
-                if resp.status == 200:
-                    profiles = (await resp.json())["items"]
-                    logger.info(f"Found {len(profiles)} profiles")
+        async with (
+            aiohttp.ClientSession() as session,
+            session.get(EGGTRAY_API_URL) as resp,
+        ):
+            if resp.status == 200:
+                profiles = (await resp.json())["items"]
+                logger.info(f"Found {len(profiles)} profiles")
 
         async with thread.typing():
             logger.debug(f"{'Using' if GITHUB_API_KEY else 'Not using'} GitHub API key")
