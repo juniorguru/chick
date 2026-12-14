@@ -73,7 +73,7 @@ def main(
     logger.info("Starting")
     if production:
         logger.warning("Stopping production enviornment")
-        subprocess.run(["flyctl", "machine", "stop"])
+        subprocess.run(["flyctl", "machine", "stop"], check=False)
 
     loop = bot.loop
     try:
@@ -83,4 +83,4 @@ def main(
     finally:
         if production:
             logger.warning("Starting production enviornment")
-            subprocess.run(["flyctl", "machine", "start"])
+            subprocess.run(["flyctl", "machine", "start"], check=False)
